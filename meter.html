@@ -1,0 +1,766 @@
+<!doctype html>
+<html lang="en"><head><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'; img-src data:; base-uri 'none'; form-action 'none'; frame-src 'none'; object-src 'none'"><script src="preview-guard.js"></script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RivuLog Testing Console</title><style>:root{color-scheme:dark;--accent:#4fd1c5;--bg:#071417;--line:#285057}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#e5f6f4;font:15px system-ui,sans-serif;padding:19px}h1{font-size:25px;margin:0 0 6px}.subtitle,.muted{color:#a5c6c3}select{font:inherit;background:#19383e;color:#e5f6f4;border:1px solid var(--line);border-radius:8px;padding:10px;max-width:100%}.langrow{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:14px}.langrow label{color:#a5c6c3}section{border:1px solid var(--line);border-radius:15px;padding:15px;margin-top:15px;background:#11262a}button{font:inherit;padding:12px 15px;border:1px solid var(--line);background:#19383e;color:white;border-radius:10px;cursor:pointer}button.primary{background:var(--accent);color:#052623;font-weight:750}button:disabled{opacity:.5}.buttons{display:flex;gap:9px;flex-wrap:wrap;margin:12px 0}.status{font-weight:750;margin:10px 0;white-space:pre-wrap}.tank{font-size:34px;font-weight:850;color:var(--accent)}.heard{overflow-wrap:anywhere}table{width:100%;border-collapse:collapse;font-size:13px}td{padding:7px 4px;border-bottom:1px solid var(--line)}td:first-child{color:var(--accent);font-weight:700}small{display:block;margin-top:10px;color:#a5c6c3}.trendgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:12px}.trendbox{background:#081c20;border:1px solid var(--line);border-radius:12px;padding:12px;min-width:0}.trendbox h3{margin:0 0 5px;font-size:17px}.trendbox svg{display:block;width:100%;height:auto}.trendhead{display:flex;align-items:center;justify-content:space-between;gap:12px}.trendhead h2{margin:0}#trends[hidden]{display:none!important}#trends{scroll-margin-top:10px} .trendsub{font-size:13px;color:#a5c6c3;margin:8px 0 14px}.diaghist{display:grid;gap:8px;margin-top:12px}.diagrow{border:1px solid var(--line);border-radius:8px;background:#0b2024;padding:9px;font-size:13px;overflow-wrap:anywhere}.diagrow strong{color:var(--accent)}.diagrow small{margin:3px 0 0}.diagempty{color:#a5c6c3}.diagstatus{font-weight:650}#deletePrompt{border-color:#a76b58;background:#261f21}#deletePrompt[hidden]{display:none!important}.delete-values{display:flex;gap:12px;flex-wrap:wrap;padding:10px 0;color:#d8ebe7}.delete-values b{color:#fff}.delete-hint{color:#ffd6ba;font-size:14px;margin:8px 0}.delete-actions{display:flex;gap:10px;flex-wrap:wrap}.delete-actions .danger{background:#8c3535;border-color:#bb6262;font-weight:700}.delete-actions .safe{background:#215344}
+
+:root{--ok:#7bd389;--warn:#ffd166;--danger:#ff7777}
+body{max-width:1740px;margin:0 auto;padding:22px 25px}
+.apphead{display:flex;align-items:center;justify-content:space-between;gap:18px;flex-wrap:wrap;margin-bottom:16px}
+.apphead h1{font-size:clamp(26px,3vw,38px);margin:0}
+.version{color:#a5c6c3;font-size:13px}
+.testGrid{display:grid;grid-template-columns:minmax(380px,1.25fr) minmax(390px,1fr);align-items:start;gap:18px}
+.testGrid>div{min-width:0}
+.testGrid section{margin-top:0}
+#meterPanel .card{background:#11262a;border:1px solid #285057;border-radius:15px;padding:15px;margin-top:12px}
+#meterPanel .between{display:flex;align-items:center;justify-content:space-between;gap:12px}
+#meterPanel .row{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+#meterPanel .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+#meterPanel .metric{background:#081c20;border:1px solid #285057;border-radius:12px;padding:20px 12px;text-align:center}
+#meterPanel .metric b{display:block;font-size:clamp(32px,4vw,51px);font-variant-numeric:tabular-nums;color:#f2ffff;line-height:1.24}
+#meterPanel .metric span{display:inline-block;color:#a5c6c3;font-size:13px}
+#meterPanel .primary{background:var(--accent);color:#052623;font-weight:750}
+#meterPanel .status{font-weight:500;border:1px solid #285057;border-radius:8px;padding:10px;background:#071a1d}
+#meterPanel .small,#meterPanel label{color:#a5c6c3;font-size:12px}
+#meterPanel .pill{font-size:13px;white-space:normal;padding:6px 12px;border-radius:999px;background:#19383e;max-width:50%;text-align:right}
+#meterPanel .pill.ok{color:#7bd389}#meterPanel .pill.warn{color:#ffd166}
+#meterPanel .log{white-space:pre-wrap;word-break:break-word;max-height:180px;overflow:auto;background:#071417;padding:10px;margin-top:9px;border-radius:8px;font-size:11px;font-family:monospace}
+#meterPanel details.card summary{cursor:pointer}
+#meterPanel input[type=checkbox]{width:auto}
+#meterPanel button.danger{border-color:#a76b58}
+#sessionButton{display:block;width:100%;background:#4fd1c5;color:#052623;font-size:18px;padding:14px 15px;font-weight:800}
+.sessionHelp{font-size:12px;color:#a5c6c3;margin:7px 0 0}
+.consoleDetails{border:1px solid #285057;background:#11262a;border-radius:15px;margin-top:15px}
+.consoleDetails summary{padding:15px;cursor:pointer;font-weight:750}
+.consoleDetails .detailsInner{padding:0 15px 15px}
+#connection{font-size:14px}
+#heard{font-size:clamp(22px,2.5vw,35px)}
+#trends{margin-top:20px}
+@media(max-width:960px){.testGrid{grid-template-columns:1fr}body{padding:12px}#meterPanel .metric b{font-size:37px}}
+@media(min-width:961px){.testGrid .testingVoice>section{height:100%}}
+</style></head>
+<body><div style="background:#fff2b3;color:#242008;padding:18px;border-radius:12px;font:700 18px system-ui;margin-bottom:20px">ISOLATED VOICE PREVIEW · Three sample tanks and synthetic readings only. No production connection. Use Start listening below.</div>
+<header class="apphead"><div><h1>🐟 RivuLog Testing Console</h1><div class="subtitle">Live BLE water measurements + hands-free voice controls</div></div><span class="version">Console V5.4.2 · BLE reconnect + dated recommendations</span></header>
+<div class="testGrid">
+ <div class="testingMeter">
+   <button id="sessionButton" type="button" onclick="startTestingSession()">▶ Start testing · meter + microphone</button>
+   <p class="sessionHelp">One session button connects the previously approved meter when possible, or requests Bluetooth, and starts voice recognition. If the browser requires separate permission, use the Connect meter / Start listening buttons below.</p>
+   <div id="meterPanel">
+  <div class="card">
+    <div class="between"><div><div class="small">Tank</div><b id="tankLabel">—</b></div><span id="stablePill" class="pill">Waiting for reading</span></div>
+    <div class="grid" style="margin-top:12px">
+      <div class="metric"><span>pH</span><b id="mPH">—</b></div>
+      <div class="metric"><span>EC</span><b id="mEC">—</b><span id="mECUnit">µS/cm</span></div>
+      <div class="metric"><span>TDS</span><b id="mTDS">—</b><span>ppm</span></div>
+      <div class="metric"><span>Temperature</span><b id="mTemp">—</b><span>°C</span></div>
+    </div>
+    <div class="row" style="margin-top:14px">
+      <button id="connectBtn" class="primary" onclick="connectMeter()">Connect / Reconnect meter</button>
+      <button id="chooseMeterBtn" onclick="connectMeter(true)">Choose meter…</button>
+      <button id="confirmBtn" class="primary" disabled onclick="confirmMeasurement()">Confirm &amp; Save</button>
+      <button onclick="disconnectMeter()">Disconnect</button>
+    </div>
+    <div id="meterStatus" class="status" style="margin-top:10px">Not connected.</div>
+    <div id="saveState" class="small" style="margin-top:7px"></div>
+    <div class="small" style="margin-top:5px">Stability wait is capped at 15 seconds per tank.</div>
+  </div>
+
+  <details class="card">
+    <summary><b>Diagnostic details</b></summary>
+    <div class="row" style="margin-top:12px">
+      <label style="display:flex;align-items:center;gap:6px"><input id="showAll" type="checkbox" style="width:auto" checked> Show all nearby BLE devices</label>
+    </div>
+    <div class="small" style="margin:8px 0">BLE-9908 does not advertise its name reliably, so leave this checked.</div>
+    <div class="between"><b>BLE log</b><div class="row"><button onclick="copyLog()">Copy log</button><button onclick="clearLog()">Clear</button></div></div>
+    <div id="log" class="log" style="margin-top:8px">RivuLog BLE diagnostic log</div>
+  </details>
+
+  <div class="card small">
+    The meter decodes the verified FF01 / FF02 24-byte data stream. pH, EC, TDS and temperature are used. If EC/TDS reaches the meter's high-range limit, RivuLog flags that the reading may be clipped.
+  </div>
+</div>
+ </div>
+ <div class="testingVoice">
+<section><div class="muted">Connection</div><div id="connection" class="status">Waiting for RivuLog…</div><div id="voiceSelectedTank" class="muted">Main application selection not confirmed</div><div class="langrow"><label for="language">Recognition language</label><select id="language"><option value="pt-PT">🇵🇹 Português (Portugal)</option><option value="en-GB">🇬🇧 English (UK)</option><option value="en-US">🇺🇸 English (US)</option></select></div><div id="status" class="status">Microphone is off</div><div class="buttons"><button class="primary" id="start">Start listening</button><button id="stop" disabled>Stop</button></div><div class="muted">Last heard</div><div id="heard" class="tank">—</div><div id="result" class="status muted">Say a command after connecting.</div><small>Use Chrome or Edge. Connect the meter and start listening once; all four live measurements remain visible here.</small></section></div>
+</div>
+<details id="diagnostics" class="consoleDetails" open><summary>Histórico de comandos / Command history</summary><div class="detailsInner"><div class="trendhead"><h2 id="diagtitle">Histórico de comandos</h2><button id="cleardiag" type="button">Limpar</button></div><small id="diagnote">As últimas 12 tentativas de reconhecimento, apenas nesta janela.</small><div class="diaghist" id="diaghist" aria-live="polite"></div></div></details>
+<section id="deletePrompt" hidden aria-live="polite"><h2 id="deleteTitle">Confirm deletion</h2><div id="deleteDetails" class="delete-values"></div><div id="deleteInstructions" class="delete-hint"></div><div class="delete-actions"><button id="deleteConfirm" class="danger" type="button">Confirm deletion</button><button id="deleteCancel" class="safe" type="button">Cancel</button></div><small id="deleteExpiry"></small></section><section id="trends" hidden><div class="trendhead"><h2 id="trendtitle">Water trends</h2><button id="hidetrend">Hide trends</button></div><div id="trendinfo" class="trendsub">Loading…</div><div class="trendgrid" id="trendgrid"></div></section><details class="consoleDetails"><summary>Comandos disponíveis / Available commands</summary><div class="detailsInner"><h2 id="commandtitle">Comandos de voz / Voice commands</h2><table id="commandtable"></table><small id="commandnote">Say one command at a time. Switch language above before speaking.</small></div></details>
+
+<script>
+
+(()=>{'use strict';
+const $=id=>document.getElementById(id), SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+let hostOrigin=null,token=null,recognition=null,active=false,speaking=false,connected=false,seq=0,deletePrompt=null;let voiceState="Microphone off",voiceEpoch=0,restartTimer=null,voiceClosed=false,voiceStarting=false,voiceRunning=false,lastNavigationId=null,voiceCommandPending=null,eggConfirmationId=null,eggModeActive=false;const diag=[];
+const LANGUAGE_KEY="rivulog_voice_preview_20261216_language";let language="pt-PT";try{language=localStorage.getItem(LANGUAGE_KEY)||"pt-PT"}catch(e){}if(!["pt-PT","en-GB","en-US"].includes(language))language="pt-PT";$("language").value=language;
+const pt=()=>language==='pt-PT';const tr=(en,port)=>pt()?port:en;
+const sayStatus=s=>{$('status').textContent=s};
+const phrases=[['Next tank','Próximo aquário / Próximo'],['Previous tank','Aquário anterior / Anterior'],['Tank eighteen','Aquário dezoito / Tanque dezoito'],['Show trend / Show charts','Mostrar gráficos / Ver gráficos'],['Hide trend / Close trend','Fechar gráficos / Voltar'],['Repeat last saved reading','Repetir'],['Review live reading','Ler leitura atual'],['Save reading','Guardar leitura / Registar leitura'],['Delete last reading','Apagar última leitura'],['Confirm deletion','Confirmar eliminação'],['Cancel deletion','Cancelar eliminação'],['Cancel command','Cancelar comando'],['Register eggs','Registar ovos / Adicionar ovos'],['Egg quantity','Sete ovos / 12 ovos'],['Confirm pending eggs','Confirmar'],['Correct quantity','Corrigir quantidade'],['Change egg tank','Mudar aquário'],['Choose parents','Grupo dois'],['Parent-count evidence','Contagens desconhecidas / Usar contagens registadas'],['Stop listening','Parar de ouvir'],['Close window','Fechar aplicação']];
+function renderDiag(){
+ $('diagtitle').textContent=tr('Command history','Histórico de comandos');
+ $('cleardiag').textContent=tr('Clear','Limpar');
+ $('diagnote').textContent=tr('Last 12 recognition attempts in this window. Nothing is uploaded.','Últimas 12 tentativas nesta janela. Nenhum registo é enviado.');
+ $('diaghist').innerHTML=diag.length?diag.map(x=>'<div class="diagrow"><strong>'+safe(x.time)+' · '+safe(x.heard)+'</strong><small>'+safe(tr('Interpreted','Interpretado'))+': '+safe(x.command)+' · <span class="diagstatus">'+safe(x.state)+'</span></small></div>').join(''):'<span class="diagempty">'+safe(tr('No commands yet.','Ainda não há comandos.'))+'</span>';
+}
+function logDiag(heard,command,state,id){diag.unshift({heard:String(heard||'—'),command:String(command||'unknown'),state:String(state||''),time:new Date().toLocaleTimeString(language),id:id??null});if(diag.length>12)diag.pop();renderDiag()}
+function updateDiag(id,state){const x=diag.find(x=>x.id===id);if(x){x.state=String(state||'');renderDiag()}}
+$('cleardiag').onclick=()=>{diag.length=0;renderDiag()};
+function renderCommands(){ $('commandtitle').textContent=tr('Voice commands','Comandos de voz');$('commandtable').innerHTML=phrases.map(p=>'<tr><td>'+ (pt()?p[1]:p[0])+'</td><td>'+(pt()?p[0]:p[1])+'</td></tr>').join('');$('commandnote').textContent=tr('Say one command at a time. You can change the language above.','Diz um comando de cada vez. Podes mudar a língua acima.');}
+$('language').addEventListener('change',()=>{const wasActive=active;language=$('language').value;try{localStorage.setItem(LANGUAGE_KEY,language)}catch(e){}renderCommands();renderDiag();if(wasActive)stop();else voiceStateSet('Microphone off');});renderCommands();renderDiag();
+function showMainSelection(id){const n=$('voiceSelectedTank');n.textContent=id?tr('Main application selected tank: ','Aquário selecionado na aplicação: ')+String(id):tr('Main application selection not confirmed','Seleção na aplicação não confirmada');}
+function signal(type,extra={}){if(!window.opener||!connected||!hostOrigin||!token)return;window.opener.postMessage({type,token,...extra},hostOrigin)}
+function hello(){if(!window.opener){$('connection').textContent=tr('Open this window from RivuLog.','Abre esta janela a partir do RivuLog.');return}window.opener.postMessage({type:'RV_VOICE_HELLO'},'*')}
+function localizeReply(message){
+ const raw=String(message||'').trim();
+ if(!pt())return raw;
+ if(/^Previous save unresolved|^Save outcome unresolved/.test(raw))return 'A gravação anterior continua por confirmar. Não foi iniciada outra gravação; preserva a operação original.';
+ if(/^Meter not ready:/.test(raw))return 'Leitura não guardada. Verifica a ligação, a estabilização e qualquer operação pendente no medidor.';
+ if(raw==='No pending action to cancel.')return 'Nenhuma ação pendente para cancelar.';
+
+ if(/(?:[ãõáàâéêíóôúç]|\b(?:aquário|gráficos|leitura|guardar|selecionado|ligado|comando|microfone)\b)/i.test(raw) && !/^(?:Tank|Showing|Returned|Please|Open|Save|Command|No tank|Trends)/i.test(raw))return raw;
+ let m;
+ if((m=raw.match(/^Measurement saved for tank\s+(\d+)\.$/i)))return 'Leitura guardada no aquário '+m[1]+'.';
+ if((m=raw.match(/^Last reading deleted for tank\s+(\d+)\.$/i)))return 'Última leitura apagada do aquário '+m[1]+'.';
+ if(/^Last shared-water reading deleted for incubators 44 to 50\.$/i.test(raw))return 'Última leitura da água partilhada das incubadoras 44 a 50 apagada.';
+  if(/^Could not check the latest reading\./i.test(raw))return 'Não foi possível verificar a última leitura. Nenhuma leitura foi apagada.';
+ if(/^Meter not ready:/i.test(raw))return 'O medidor ainda não está pronto. Aguarda por uma leitura recente e estável.';
+  if(/^Save failed:/i.test(raw))return 'Não foi possível guardar a leitura. Consulta o erro no RivuLog.';
+  if((m=raw.match(/^Tank\s+(\d+)\s+selected\.$/i)))return 'Aquário '+m[1]+' selecionado.';
+ if((m=raw.match(/^Showing trends for tank\s+(\d+)\.$/i)))return 'A mostrar os gráficos do aquário '+m[1]+'.';
+ if((m=raw.match(/^Tank\s+(\d+)\.\s+Last saved P H\s+(.+?), conductivity\s+(.+?), T D S\s+(.+?), temperature\s+(.+)$/i)))return 'Aquário '+m[1]+'. Última leitura: pê agá '+m[2]+', condutividade '+m[3]+', T D S '+m[4]+', temperatura '+m[5]+'.';
+ if((m=raw.match(/^Tank\s+(\d+); no saved reading available\.$/i)))return 'Aquário '+m[1]+'. Não existem leituras guardadas.';
+ const exact={
+  'Returned to live testing.':'Regressou à medição em tempo real.',
+  'Please select a tank first.':'Seleciona primeiro um aquário.',
+  'No tank selected.':'Nenhum aquário selecionado.',
+  'Tank not found.':'Aquário não encontrado.',
+  'Saving in progress. Please wait.':'A guardar a leitura. Aguarda, por favor.',
+  'Trends unavailable.':'Gráficos indisponíveis.',
+  'Open the Water page first.':'Abre primeiro a página da água.',
+  'Command not understood.':'Comando não reconhecido.',
+  'Command processed':'Comando executado',
+  'Command processed.':'Comando executado.',
+  'Save is not enabled until the meter bridge is updated and tested. No reading has been saved.':'A opção guardar ainda não está disponível. Nenhuma leitura foi guardada.',
+  'Save requested from meter. Waiting for the reading and database confirmation.':'Pedido de gravação enviado ao medidor. À espera da confirmação.',
+  'A save request is already pending. Please wait.':'Já há uma gravação em curso. Aguarda, por favor.',
+  'Open the RivuLog Meter window first.':'Abre primeiro a janela do medidor RivuLog.',
+  'Connect the Bluetooth meter first.':'Liga primeiro o medidor Bluetooth.',
+  'The meter has not confirmed the selected tank.':'O medidor ainda não confirmou o aquário selecionado.',
+  'Voice save timed out. The result is not confirmed. Check the water history before retrying.':'O tempo de espera terminou. Verifica o histórico antes de tentares guardar novamente.',
+  'Cannot contact the meter window.':'Não foi possível comunicar com a janela do medidor.',
+  'No reading saved today for the selected tank.':'Não existe nenhuma leitura guardada hoje para o aquário selecionado.',
+  'The selected tank changed. Nothing was deleted.':'O aquário selecionado mudou. Nenhuma leitura foi apagada.',
+  'The selected tank or latest reading has changed. Nothing was deleted.':'O aquário selecionado ou a última leitura mudou. Nenhuma leitura foi apagada.',
+  'The selected tank changed or another operation started. Nothing was deleted.':'O aquário mudou ou existe outra operação em curso. Nenhuma leitura foi apagada.',
+  'Deletion confirmation expired. Nothing was deleted.':'A confirmação expirou. Nenhuma leitura foi apagada.',
+  'Deletion cancelled. No reading was removed.':'Eliminação cancelada. Nenhuma leitura foi apagada.',
+  'No pending deletion to cancel.':'Não há nenhuma eliminação pendente.',
+  'No valid deletion confirmation. Nothing was deleted.':'Confirmação inválida. Nenhuma leitura foi apagada.',
+  'Another operation is in progress. Please wait.':'Existe outra operação em curso. Aguarda, por favor.',
+  'Delete failed or not confirmed. Check the Water tab before retrying.':'Não foi possível confirmar a eliminação. Verifica a página da Água antes de repetir.',
+  'No deletion is awaiting confirmation.':'Não existe uma eliminação para confirmar.'
+ };
+ return exact[raw]||null;
+}
+function speak(message){
+ if(!('speechSynthesis' in window))return;
+ // Never read an English response using a Portuguese voice. If no
+ // Portuguese translation exists, keep the reply visible but silent.
+ const original=String(message||'').trim();
+ const translated=localizeReply(original);
+ if(pt()&&!translated){
+   $('result').textContent=original+' · Sem tradução de voz disponível';
+   return;
+ }
+ const text=translated||original;
+ if(!text)return;
+ const locale=language;
+ speaking=true;
+ try{recognition?.stop()}catch(e){}
+ const u=new SpeechSynthesisUtterance(text);
+ u.lang=locale;u.rate=.96;
+ const voices=speechSynthesis.getVoices();
+ const desired=voices.find(v=>v.lang.toLowerCase()===locale.toLowerCase())||voices.find(v=>v.lang.toLowerCase().startsWith(locale.slice(0,2).toLowerCase()+'-'));
+ if(desired)u.voice=desired;
+ // A missing Portuguese voice is not permission to use a Russian/English
+ // substitute: do not speak if no Portuguese voice is available.
+ if(pt()&&!desired){speaking=false;$('result').textContent=text+' · Voz portuguesa indisponível';return;}
+ let finished=false;
+ const done=()=>{if(finished)return;finished=true;speaking=false;if(active)restart()};
+ u.onend=done;
+ u.onerror=e=>{if(e.error!=='interrupted'&&e.error!=='canceled')$('result').textContent=text+' · Erro de voz: '+e.error;done()};
+ speechSynthesis.cancel();speechSynthesis.speak(u);
+}
+const ones={zero:0,one:1,two:2,three:3,four:4,five:5,six:6,seven:7,eight:8,nine:9,ten:10,eleven:11,twelve:12,thirteen:13,fourteen:14,fifteen:15,sixteen:16,seventeen:17,eighteen:18,nineteen:19};const tens={twenty:20,thirty:30,forty:40,fifty:50,sixty:60,seventy:70,eighty:80,ninety:90};
+const ptOnes={zero:0,um:1,uma:1,dois:2,duas:2,tres:3,quatro:4,cinco:5,seis:6,sete:7,oito:8,nove:9,dez:10,onze:11,doze:12,treze:13,catorze:14,quatorze:14,quinze:15,dezasseis:16,dezassete:17,dezoito:18,dezanove:19};
+const ptTens={vinte:20,trinta:30,quarenta:40,cinquenta:50,sessenta:60,setenta:70,oitenta:80,noventa:90};
+function normalize(v){return String(v||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[.,!?;:]/g,' ').replace(/[-_]/g,' ').replace(/\s+/g,' ').trim()}
+// Explicit whole-utterance aliases. Add future command groups here; never fuzzy-match writes.
+const VOICE_VOCABULARY=Object.freeze({
+ eggStart:Object.freeze(['registar ovos','registrar ovos','adicionar ovos','recolher ovos']),
+ eggConfirm:Object.freeze(['confirmar']),
+ eggCorrect:Object.freeze(['corrigir quantidade']),
+ eggChangeTank:Object.freeze(['mudar aquario']),
+ eggUnknown:Object.freeze(['contagens desconhecidas']),
+ eggCopied:Object.freeze(['usar contagens registadas']),
+ save:Object.freeze(['guardar medicao','registar a leitura','registar medicao','gravar a medicao','gorda leitura','gorda a leitura']),
+ next:Object.freeze(['seguinte aquario','ir para o proximo aquario','avancar aquario']),
+ previous:Object.freeze(['voltar ao aquario anterior','ir para o aquario anterior']),
+ review:Object.freeze(['ler a leitura','ler os valores','rever leitura','ler leitura atual','leitura atual']),
+ cancel:Object.freeze(['cancelar','cancela','cancelar comando','cancelar leitura','cancelar gravação','cancel command']),
+ stop:Object.freeze(['parar microfone','parar de escutar'])
+});
+function vocabularyCommand(s){for(const [command,aliases] of Object.entries(VOICE_VOCABULARY))if(aliases.some(a=>normalize(a)===s))return {command};return null;}
+function chooseVoiceCommand(choices){
+ const primary=parse(choices[0]||''),parsed=choices.map(parse).filter(p=>p.command!=='unknown'&&(p.command!=='tank'||Number.isFinite(p.tank)));
+ const keys=new Set(parsed.map(p=>p.command+':'+(p.tank??'')));
+ if(keys.size>1)return {command:'unknown',reason:'ambiguous'};
+ if(parsed.some(p=>p.command.startsWith('egg'))&&primary.command==='unknown')return {command:'unknown'};
+ if(primary.command!=='unknown')return primary;
+ // A lower-ranked interpretation may navigate, but can never initiate a write.
+ return parsed.find(p=>['tank','next','previous','trend','hideTrend','repeat','review','stop'].includes(p.command))||{command:'unknown'};
+}
+function numberFrom(v){
+ v=normalize(v).replace(/^(?:numero|number|n|no)\s+/, '');
+ if(/^(?:t)?\d+$/.test(v)){const n=Number(v.replace(/^t/,''));return Number.isSafeInteger(n)&&n>0?n:NaN;}
+ if(v==='cem')return 100;
+ if(v.startsWith('cento e ')){const n=numberFrom(v.slice(8));return n>0&&n<100?100+n:NaN;}
+ const p=v.split(' ');let n;
+ if(p.length===1)n=ones[p[0]]??tens[p[0]]??ptOnes[p[0]]??ptTens[p[0]];
+ else if(p.length===2||(p.length===3&&['e','and'].includes(p[1]))){
+  const unit=p.at(-1),base=tens[p[0]]??ptTens[p[0]],u=ones[unit]??ptOnes[unit];
+  if(base!==undefined&&u>0&&u<10)n=base+u;
+ }
+ return Number.isFinite(n)&&n>0?n:NaN;
+}
+function parse(text){if(/(?:^|\s)[-−]\s*\d/.test(String(text)))return {command:'unknown'};const s=normalize(text);const alias=vocabularyCommand(s);if(alias)return alias;
+ const q=s.match(/^(.+) ovos?$/);if(q)return Number.isSafeInteger(numberFrom(q[1]))?{command:'eggQuantity',tank:numberFrom(q[1])}:{command:'unknown'};
+ const g=s.match(/^(?:grupo|populacao) (.+)$/);if(g)return Number.isSafeInteger(numberFrom(g[1]))?{command:'eggParent',tank:numberFrom(g[1])}:{command:'unknown'};
+ if(/^(close|close window|close voice bridge|exit|quit|fechar|fechar aplicacao|fechar janela|sair|terminar aplicacao)$/.test(s))return{command:'close'};
+ if(/^(stop listening|stop voice|microphone off|parar de ouvir|parar escuta|desligar microfone)$/.test(s))return{command:'stop'};
+ if(/^(next tank|next|next aquarium|proximo|proximo aquario|proximo tanque|aquario seguinte|tanque seguinte|passar ao proximo|seguinte)$/.test(s))return{command:'next'};
+ if(/^(previous tank|previous|back tank|previous aquarium|anterior|aquario anterior|tanque anterior|ir para o anterior|voltar ao aquario anterior)$/.test(s))return{command:'previous'};
+ const t=s.match(/^(?:(?:select|go to|choose|selecionar|seleccionar|selecciona|seleciona|seleccione|escolher|escolhe|ir para|vai para)(?:\s+o)?\s+)?(?:tank|aquario|tanque)\s*(?:number|numero)?\s*(.+)$/);
+ if(t)return{command:'tank',tank:numberFrom(t[1])};
+ if(/^(show trend|show trends|show history|show charts|view charts|open charts|display charts|mostrar graficos|mostrar grafico|mostra graficos|mostra os graficos|ver grafico|ver graficos|abrir graficos|graficos|ver tendencias|mostrar tendencias|historico)$/.test(s))return{command:'trend'};
+ if(/^(hide trend|hide trends|close trend|close trends|close charts|hide charts|back to testing|live view|fechar graficos|fechar grafico|fecha graficos|fecha os graficos|tirar graficos|esconder graficos|ocultar graficos|voltar|voltar aos testes|fechar tendencias|esconder tendencias)$/.test(s))return{command:'hideTrend'};
+ if(/^(repeat|read values|repeat reading|repetir|repete|ler valores|repetir leitura)$/.test(s))return{command:'repeat'};
+ if(/^(apagar ultima leitura|apaga ultima leitura|eliminar ultima leitura|elimina ultima leitura|apagar o ultimo registo|apagar a ultima leitura|delete last reading|delete latest reading|delete last measurement|remove last reading)$/.test(s))return{command:'deleteLast'};
+ if(/^(confirmar eliminacao|confirma eliminacao|confirmar a eliminacao|confirm delete|confirm deletion|yes delete|sim eliminar)$/.test(s))return{command:'confirmDelete'};
+ if(/^(cancelar eliminacao|cancela eliminacao|nao apagar|nao apagues|cancel deletion|cancel delete|do not delete|cancelar)$/.test(s))return{command:'cancelDelete'};
+ if(/^(save|save reading|save measurement|guardar|guarda|guardar leitura|guardar a leitura|guarda leitura|guarda a leitura|guardar a medicao|guardar o teste|gravar|gravar leitura|salvar|registar leitura)$/.test(s))return{command:'save'};
+ return{command:'unknown'}
+}
+function voiceStateSet(state,detail){voiceState=state;$('status').textContent=tr(state,state==='Listening'?'A ouvir':state==='Stopping'?'A parar':state==='Microphone off'?'Microfone desligado':'Erro')+(detail?' — '+detail:'');$('status').dataset.voiceState=state;$('start').disabled=state==='Listening'||state==='Stopping';$('stop').disabled=state!=='Listening';}
+function cancelVoiceRestart(){if(restartTimer!==null){clearTimeout(restartTimer);restartTimer=null;}}
+function stop(){active=false;cancelVoiceRestart();const old=recognition,awaitEnd=voiceStarting||voiceRunning,ticket=++voiceEpoch;recognition=null;voiceStarting=false;voiceRunning=false;if(old){voiceStateSet(awaitEnd?'Stopping':'Microphone off');old.onend=()=>{if(voiceEpoch===ticket&&voiceState==='Stopping')voiceStateSet('Microphone off');};try{old.abort()}catch(e){voiceStateSet('Error',String(e.message||e))}}else voiceStateSet('Microphone off');try{speechSynthesis.cancel()}catch(e){}signal('RV_VOICE_STATUS',{status:'Voice microphone stop requested.'});}
+function voiceError(e,awaitEnd=voiceStarting||voiceRunning){
+ active=false;cancelVoiceRestart();const old=recognition;++voiceEpoch;recognition=null;voiceStarting=false;voiceRunning=false;
+ if(old&&awaitEnd){voiceRetiring=old;old.onend=()=>{if(voiceRetiring===old)voiceRetiring=null;};}
+ signal('RV_VOICE_INTERRUPTED',{reason:String(e?.error||e?.message||e)});voiceStateSet('Error',String(e?.error||e?.message||e));try{old?.abort()}catch(ignore){}
+}
+// Silence ends a browser run, not the user's listening session.
+let voiceRunStartedAt=0,voiceRapidEnds=0,voiceRetiring=null;
+function scheduleVoiceRestart(delay){
+ if(!active||voiceClosed||!connected)return;
+ cancelVoiceRestart();
+ const ticket=voiceEpoch;
+ restartTimer=setTimeout(()=>{restartTimer=null;if(ticket===voiceEpoch)restart()},delay);
+}
+function restart(){
+ if(!active||voiceClosed||speaking||!connected||recognition||voiceRetiring||voiceStarting||voiceRunning||restartTimer!==null)return;
+ voiceStarting=true;voiceRunStartedAt=Date.now();
+ try{openVoiceRun()}catch(e){voiceError(e,false)}
+}
+function start(){
+ if(voiceClosed||voiceState==='Stopping'||voiceRetiring||active)return;
+ if(!connected){voiceStateSet('Error',tr('Open this page from RivuLog.','Abre esta janela a partir do RivuLog.'));return}
+ if(!window.isSecureContext||!SR){voiceStateSet('Error',tr('Secure Chrome/Edge speech recognition required.','É necessário reconhecimento de voz seguro no Chrome/Edge.'));return}
+ voiceRapidEnds=0;active=true;restart();
+}
+function openVoiceRun(){const session=new SR(),epoch=++voiceEpoch;let handledFinal=false;recognition=session;session.lang=language;session.continuous=false;session.interimResults=false;session.maxAlternatives=3;const valid=()=>!voiceClosed&&active&&recognition===session&&voiceEpoch===epoch;voiceStateSet('Listening',tr('Starting microphone','A iniciar microfone'));session.onstart=()=>{if(!valid())return;voiceStarting=false;voiceRunning=true;voiceStateSet('Listening',tr('Say Next tank','Diz Próximo aquário'));signal('RV_VOICE_STATUS',{status:'Listening for commands'});};session.onerror=e=>{
+ if(!valid())return;
+ if(e.error==='no-speech'){
+  voiceStateSet('Listening',tr('Waiting for speech — listening will resume automatically','À espera de voz — a escuta será retomada automaticamente'));
+  return;
+ }
+ voiceError(e);
+};session.onend=()=>{
+ if(!valid())return;
+ // Retire the old run before queueing another; late results cannot dispatch.
+ recognition=null;++voiceEpoch;voiceStarting=false;voiceRunning=false;
+ voiceRapidEnds=!handledFinal&&Date.now()-voiceRunStartedAt<2000?voiceRapidEnds+1:0;
+ if(voiceRapidEnds>=5){voiceError({error:tr('Recognition repeatedly ended immediately. Click Start listening to retry.','O reconhecimento terminou imediatamente várias vezes. Clica em Iniciar escuta para tentar novamente.')});return}
+ scheduleVoiceRestart(Math.min(10000,700*Math.pow(2,Math.max(0,voiceRapidEnds-1))));
+};session.onresult=e=>{if(!valid()||handledFinal||e.results[e.results.length-1].isFinal===false)return;handledFinal=true;const choices=Array.from(e.results[e.results.length-1]).map(x=>x.transcript);const heard=choices[0];$('heard').textContent=heard;const parsed=chooseVoiceCommand(choices);if(parsed.reason==='ambiguous'){ $('result').textContent=tr('Ambiguous command. Please repeat one command.','Comando ambíguo. Repete apenas um comando.');logDiag(heard,'unknown',tr('Ambiguous','Ambíguo'));return}if(parsed.command==='stop'){logDiag(heard,'stop',tr('Executed','Executado'));stop();return}if(parsed.command==='close'){logDiag(heard,'close',tr('Executed','Executado'));stop();window.close();$('result').textContent=tr('Close this tab manually if the browser blocked automatic closing.','Fecha esta janela manualmente se o navegador impediu o fecho automático.');return}if(parsed.command==='unknown'||(parsed.command==='tank'&&!Number.isFinite(parsed.tank))){$('result').textContent=tr('Command not understood','Comando não reconhecido');logDiag(heard,'unknown',tr('Not recognized','Não reconhecido'));speak('Command not understood.');return}if((parsed.command==='save'&&eggModeActive)||(parsed.command==='eggStart'&&voiceCommandPending!==null)){$('result').textContent=tr('Finish or reconcile the pending workflow first.','Termine ou reconcilie primeiro o modo pendente.');logDiag(heard,parsed.command,tr('Blocked: another workflow','Bloqueado: outro modo ativo'));return}if(parsed.command==='save'&&voiceCommandPending!==null){$('result').textContent=tr('Previous save unresolved. Preserve the original operation.','A leitura anterior ainda não foi confirmada. Preserva a operação original.');logDiag(heard,'save',tr('Blocked: pending save','Bloqueado: gravação pendente'));return}if(parsed.command==='review'){
+ const r=currentVoiceReading();
+ const message=r?tr('Current stable reading: ','Leitura atual estável: ')+'pH '+r.pH+'; '+tr('conductivity ','condutividade ')+r.EC_uScm+' µS/cm; TDS '+r.TDS_ppm+' ppm; '+tr('temperature ','temperatura ')+r.Temperature_C+' °C.':tr('No fresh stable BLE reading available. Nothing was saved.','Não existe uma leitura BLE recente e estável. Nenhuma leitura foi guardada.');
+ $('result').textContent=message;logDiag(heard,'review',message);speak(message);return;
+}if(parsed.command==='hideTrend')hideTrends();if(parsed.command==='confirmDelete'&&!deletePrompt){$('result').textContent=tr('No deletion is awaiting confirmation.','Não existe uma eliminação para confirmar.');logDiag(heard,'confirmDelete',tr('Rejected','Recusado'));speak(tr('No deletion is awaiting confirmation.','Não existe uma eliminação para confirmar.'));return}const commandId=++seq;if(parsed.command==='save')voiceCommandPending=commandId;if(['tank','next','previous'].includes(parsed.command))lastNavigationId=commandId;logDiag(heard,parsed.command+(parsed.command==='tank'?' '+parsed.tank:''),tr('Sent to RivuLog','Enviado ao RivuLog'),commandId);signal('RV_VOICE_CMD',{...parsed,heard,commandId,...(parsed.command==='eggConfirm'?{eggConfirmationId}:{}),...(parsed.command==='confirmDelete'?{deleteToken:deletePrompt.deleteToken}:{})});$('result').textContent=tr('Waiting for RivuLog…','À espera do RivuLog…')};session.start()}
+$('start').onclick=start;$('stop').onclick=stop;window.rivuLogVoiceStart=start;window.rivuLogVoiceStop=stop;$('hidetrend').onclick=()=>{hideTrends();signal('RV_VOICE_CMD',{command:'hideTrend',commandId:++seq,heard:'Hide trend'})};
+function hideTrends(){$('trends').hidden=true}
+function clearDeletePrompt(){deletePrompt=null;$('deletePrompt').hidden=true}
+function sendDeleteAction(command){
+ if(command==='confirmDelete'&&!deletePrompt)return;
+ const commandId=++seq;
+ logDiag(tr('Confirm deletion button','Botão confirmar eliminação'),command,tr('Sent to RivuLog','Enviado ao RivuLog'),commandId);
+ signal('RV_VOICE_CMD',{command,commandId,heard:'button',...(command==='confirmDelete'?{deleteToken:deletePrompt.deleteToken}:{})});
+ if(command==='confirmDelete'){$('deleteConfirm').disabled=true;$('result').textContent=tr('Waiting for database confirmation…','À espera da confirmação da base de dados…')}
+}
+$('deleteConfirm').onclick=()=>sendDeleteAction('confirmDelete');
+$('deleteCancel').onclick=()=>sendDeleteAction('cancelDelete');
+function showDeletePrompt(m){
+ const d=m.preview||{};
+ if(!m.deleteToken)return;
+ deletePrompt={deleteToken:String(m.deleteToken)};
+ $('deletePrompt').hidden=false;$('deleteConfirm').disabled=false;
+ const label=d.shared?tr('incubators 44–50 (shared water)','incubadoras 44–50 (água partilhada)'):tr('tank ','aquário ')+(d.tankNo??'?');
+ const heading=tr('Delete today\'s latest reading for ','Apagar a última leitura de hoje do ')+label+'?';
+ $('deleteTitle').textContent=heading;
+ const fmt=v=>v===null||v===undefined||v===''?'—':String(v);
+ $('deleteDetails').innerHTML='<span><b>'+safe(fmt(d.dateTime))+'</b></span><span>pH <b>'+safe(fmt(d.pH))+'</b></span><span>EC <b>'+safe(fmt(d.EC_uScm))+'</b> µS/cm</span><span>TDS <b>'+safe(fmt(d.TDS_ppm))+'</b> ppm</span><span>°C <b>'+safe(fmt(d.Temperature_C))+'</b></span>';
+ $('deleteInstructions').textContent=tr('Say “Confirm deletion” to delete THIS reading, or “Cancel deletion”.','Diz «Confirmar eliminação» para apagar ESTA leitura, ou «Cancelar eliminação».');
+ $('deleteExpiry').textContent=tr('Confirmation expires after 60 seconds. This cannot be undone here.','A confirmação expira após 60 segundos. Não é possível anular aqui.');
+ $('deleteConfirm').textContent=tr('Confirm deletion','Confirmar eliminação');$('deleteCancel').textContent=tr('Cancel','Cancelar');
+ $('result').textContent=heading;
+ speak(heading+' '+$('deleteInstructions').textContent);
+ $('deletePrompt').scrollIntoView({behavior:'smooth',block:'center'});
+}
+
+function safe(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function drawTrends(m){
+ $('trends').hidden=false;
+ $('trendtitle').textContent=(language==='pt-PT'?'Aquário ':'Tank ')+(m.tank??'?')+' · '+tr('water trends','gráficos da água');
+ if(m.loading){$('trendinfo').textContent=tr('Loading historical measurements…','A carregar medições históricas…');$('trendgrid').innerHTML='';return}
+ if(m.error){$('trendinfo').textContent=tr('Unable to load water history: ','Não foi possível carregar o histórico: ')+m.error;$('trendgrid').innerHTML='';return}
+ $('trendinfo').textContent=(m.shared?'Shared incubator water (#44–#50) · ':'')+(m.days?m.days+' days':'All history')+' · '+tr('light green = recorded recommended range, effective from stocking date','verde-claro = intervalo recomendado desde a data de introdução dos peixes');
+ const defs=[['pH','pH',''],['EC_uScm','Conductivity','µS/cm'],['TDS_ppm','TDS','ppm'],['Temperature_C','Temperature','°C']];
+ $('trendgrid').innerHTML=defs.map(([k,label,unit])=>{
+  const data=(m.series?.[k]||[]).filter(a=>Number.isFinite(Number(a.value)));
+  if(!data.length)return '<div class="trendbox"><h3>'+safe(label)+'</h3><div class="muted">'+tr('No saved readings','Sem leituras guardadas')+'</div></div>';
+  const bands=(m.recommendedBands?.[k]||[]).filter(x=>Number.isFinite(Number(x.min))&&Number.isFinite(Number(x.max)));
+  const vals=data.map(a=>Number(a.value)),allVals=vals.concat(bands.flatMap(b=>[Number(b.min),Number(b.max)]));
+  const lo=Math.min(...allVals),hi=Math.max(...allVals),pad=(hi-lo||Math.abs(hi)*.05||1)*.13,min=lo-pad,max=hi+pad;
+  const times=data.map(a=>new Date(a.date).getTime());
+  const xidx=i=>38+(data.length===1?150:i/(data.length-1)*300);
+  const xdate=t=>{
+   if(data.length===1)return xidx(0);
+   if(t<=times[0])return xidx(0);
+   if(t>=times.at(-1))return xidx(data.length-1);
+   for(let i=1;i<times.length;i++)if(t<=times[i])return xidx(i-1)+(xidx(i)-xidx(i-1))*(t-times[i-1])/Math.max(1,times[i]-times[i-1]);
+   return xidx(data.length-1);
+  };
+  const yval=v=>155-(v-min)/(max-min)*120;
+  const shaded=bands.map(b=>{
+   const start=new Date(b.from+'T00:00:00').getTime(),end=b.to?new Date(b.to+'T00:00:00').getTime():Infinity;
+   if(!Number.isFinite(start)||times.at(-1)<start||times[0]>=end)return '';
+   const left=xdate(Math.max(times[0],start)),right=xdate(Math.min(times.at(-1),end));
+   if(right<=left)return '';
+   const top=yval(Number(b.max)),bottom=yval(Number(b.min));
+   return '<rect x="'+left.toFixed(1)+'" y="'+Math.min(top,bottom).toFixed(1)+'" width="'+(right-left).toFixed(1)+'" height="'+Math.abs(bottom-top).toFixed(1)+'" fill="#7bd389" fill-opacity="0.25"/>';
+  }).join('');
+  const pts=data.map((a,i)=>[xidx(i),yval(Number(a.value))]);
+  const path=pts.map((p,i)=>(i?'L':'M')+p[0].toFixed(1)+','+p[1].toFixed(1)).join(' ');
+  const dateTxt=x=>{let d=String(x||'');return d.length>=10?d.slice(0,10):d};
+  const bandNotice=bands.length?bands.map(b=>b.min+'–'+b.max+' '+unit+' ('+b.from+' → '+(b.to||tr('present','presente'))+')').join(' · '):tr('No recommended occupancy period recorded','Sem intervalo recomendado registado');
+  return '<div class="trendbox"><h3>'+safe(label)+'</h3><div class="muted">'+tr('Latest: ','Última: ')+vals.at(-1).toFixed(2)+' '+safe(unit)+' · '+data.length+' '+tr('readings','leituras')+'</div><svg viewBox="0 0 360 190" role="img" aria-label="'+safe(label)+' historical trend"><path d="M38 35V155H340" fill="none" stroke="#436970" stroke-width="1"/>'+shaded+'<path d="'+path+'" fill="none" stroke="#4fd1c5" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>'+pts.map(p=>'<circle cx="'+p[0]+'" cy="'+p[1]+'" r="2" fill="#4fd1c5"/>').join('')+'<g fill="#a5c6c3" font-size="11"><text x="2" y="38">'+max.toFixed(1)+'</text><text x="2" y="154">'+min.toFixed(1)+'</text><text x="38" y="177">'+safe(dateTxt(data[0].date))+'</text><text x="340" y="177" text-anchor="end">'+safe(dateTxt(data.at(-1).date))+'</text></g></svg><small>'+safe(bandNotice)+'</small></div>';
+ }).join('');
+ $('trends').scrollIntoView({behavior:'smooth',block:'start'});
+}
+
+window.addEventListener('message',e=>{if(e.source!==window.opener)return;const m=e.data||{};if(m.type==='RV_VOICE_INIT'){if(!m.token||!m.pageOrigin||e.origin!==m.pageOrigin)return;if(connected&&(e.origin!==hostOrigin||m.token!==token))return;hostOrigin=e.origin;token=m.token;connected=true;showMainSelection(m.selectedTankId);$('connection').textContent=tr('✓ Connected to RivuLog','✓ Ligado ao RivuLog');sayStatus(tr('Connected — click Start listening','Ligado — clica em Iniciar escuta'));return}if(!connected||e.origin!==hostOrigin||m.token!==token)return;if(m.type==='RV_VOICE_EGG_STATE'){eggModeActive=m.phase!=='IDLE';eggConfirmationId=m.phase==='REVIEW'?String(m.confirmationId||''):null;const text=String(m.result||'');$('result').textContent=text;updateDiag(seq,text);if(text)speak(text);return}if(m.type==='RV_VOICE_TRENDS'){drawTrends(m);return}if(m.type==='RV_VOICE_DELETE_PROMPT'){showDeletePrompt(m);return}if(m.type==='RV_VOICE_DELETE_CLEAR'){clearDeletePrompt();return}if(m.type==='RV_VOICE_DELETE_WORKING'){$('deleteConfirm').disabled=true;$('result').textContent=tr('Deleting selected reading…','A apagar a leitura selecionada…');return}if(m.type==='RV_VOICE_ACK'){if(m.commandId===voiceCommandPending&&m.pending!==true)voiceCommandPending=null;if(m.commandId===lastNavigationId){showMainSelection(m.selectedTankId);lastNavigationId=null;}const message=String(m.result||'');const localized=localizeReply(message);$('result').textContent=localized||message||tr('Command processed','Comando executado');updateDiag(m.commandId,localized||message||tr('Acknowledged','Confirmado'));if(message)speak(message);else speak(tr('Command processed','Comando executado'));}});
+window.addEventListener('pagehide',()=>{voiceClosed=true;stop()});hello();setTimeout(()=>{if(!connected)hello()},1200);
+})();
+
+</script>
+<script>
+
+let DEVICE=null, SERVER=null, TARGET_CHAR=null, LAST=null, HISTORY=[], LAST_PACKET_AT=0, ARMED=false;
+let STABILIZE_STARTED_AT=0, STABILIZE_TIMER=null;
+let READ_POLL_TIMER=null, READ_IN_FLIGHT=false, PREVIOUS_TANK_FINGERPRINT='', SAME_READING_GRACE_UNTIL=0;
+let SAVE_PENDING=false, PENDING_MESSAGE_ID='', PENDING_TANK='', SAVE_ACK_TIMER=null;
+// V5.4.1: recover from brief BLE dropouts without touching the save protocol.
+const BLE_DEVICE_KEY='rivulog_ble9908_device_id';
+const BLE_RETRY_DELAYS=[2000,5000,10000];
+const BLE_FRESH_MAX_MS=5000;
+let BLE_CONNECTING=false, BLE_MANUAL_STOP=false, BLE_RETRY_TIMER=null, BLE_RETRIES=0, BLE_BOUND_DEVICE=null;
+
+const VOICE_CAPTURE_REQUESTS=new Set();
+const STABILIZE_MAX_MS=15000;
+const SERVICE='0000ff01-0000-1000-8000-00805f9b34fb';
+const CHAR='0000ff02-0000-1000-8000-00805f9b34fb';
+const qs=new URLSearchParams(location.search);
+let TANK=qs.get('tank')||'';
+ARMED=!!TANK;
+document.getElementById('tankLabel').textContent=TANK||'Choose a tank in RivuLog';
+// One durable operation owns its original immutable payload until confirmed.
+const RV_INSTANCE=qs.get('instance')||'',RV_HOST=qs.get('hostOrigin')||'';
+const RV_PENDING_KEY='rivulog-meter:VOICE_PREVIEW_20261216:'+RV_INSTANCE+':measurement-v1';
+let RV_OPERATION=null,RV_STORAGE_ERROR='';
+function rvOperationValid(o){const p=o?.payload;return o?.version===1&&['PENDING','COMPLETE','CONFLICT'].includes(o.state)&&o.instance===RV_INSTANCE&&o.hostOrigin===RV_HOST&&p?.type==='RIVULOG_BLE_MEASUREMENT'&&/^[A-Za-z0-9_-]{16,100}$/.test(p.messageId||'')&&p.OperationID===p.messageId&&typeof p.tankId==='string'&&p.tankId.length>0&&typeof p.measuredAt==='string'&&Number.isFinite(Date.parse(p.measuredAt))&&['pH','EC_uScm','TDS_ppm','Temperature_C'].every(k=>typeof p[k]==='number'&&Number.isFinite(p[k]))&&['stable','stabilizationTimedOut','clipped'].every(k=>typeof p[k]==='boolean')&&typeof p.rawHex==='string'&&validReading(p)&&Object.keys(p).every(k=>['type','messageId','OperationID','tankId','measuredAt','pH','EC_uScm','TDS_ppm','Temperature_C','stable','stabilizationTimedOut','clipped','rawHex'].includes(k));}
+function rvFreezeOperation(o){const copy=JSON.parse(JSON.stringify(o));Object.freeze(copy.payload);return Object.freeze(copy);}
+function rvStoreOperation(o){if(!rvOperationValid(o))throw Error('Invalid original operation evidence. Nothing was sent.');const before=localStorage.getItem(RV_PENDING_KEY);if(before){const existing=JSON.parse(before);if(!rvOperationValid(existing))throw Error('Existing recovery evidence is invalid; preserve it.');if(existing.payload.messageId===o.payload.messageId&&JSON.stringify(existing.payload)!==JSON.stringify(o.payload))throw Error('Original measurement data cannot be altered.');if(existing.state!=='COMPLETE'&&existing.payload.messageId!==o.payload.messageId)throw Error('Another window has an unresolved operation; reopen and recover it.');}const text=JSON.stringify(o);localStorage.setItem(RV_PENDING_KEY,text);if(localStorage.getItem(RV_PENDING_KEY)!==text)throw Error('Recovery storage did not retain operation. Nothing was sent.');RV_OPERATION=rvFreezeOperation(o);}
+function rvRestoreOperation(){try{if(qs.get('environment')!=='VOICE_PREVIEW'||!RV_INSTANCE||!/^https:\/\//.test(RV_HOST))throw Error('Open this isolated console from its preview launcher.');const raw=localStorage.getItem(RV_PENDING_KEY);if(!raw)return;const o=JSON.parse(raw);if(!rvOperationValid(o))throw Error('Stored measurement evidence is invalid; preserve it for review.');RV_OPERATION=rvFreezeOperation(o);TANK=o.payload.tankId;PENDING_TANK=TANK;PENDING_MESSAGE_ID=o.payload.messageId;ARMED=o.state!=='COMPLETE';document.getElementById('tankLabel').textContent=TANK;document.getElementById('saveState').textContent=o.state==='COMPLETE'?'Original measurement confirmed saved. Select a tank for a new observation.':'Original save unresolved. Confirm & Save retries its exact ID, values and timestamp.';}catch(e){RV_STORAGE_ERROR=e.message;document.getElementById('saveState').textContent=RV_STORAGE_ERROR;}}
+function rvSendOriginal(){try{if(RV_STORAGE_ERROR)throw Error(RV_STORAGE_ERROR);if(!RV_OPERATION||RV_OPERATION.state!=='PENDING')throw Error('Original operation requires review.');if(JSON.stringify(JSON.parse(localStorage.getItem(RV_PENDING_KEY)))!==JSON.stringify(RV_OPERATION))throw Error('Stored operation changed or became unavailable; preserve evidence.');if(!window.opener||window.opener.closed)throw Error('Reopen from the same RivuLog application to retry the original save.');const payload=RV_OPERATION.payload;SAVE_PENDING=true;PENDING_MESSAGE_ID=payload.messageId;PENDING_TANK=payload.tankId;stopReadPolling();updateStable();document.getElementById('saveState').textContent='Saving original measurement in RivuLog…';if(SAVE_ACK_TIMER)clearTimeout(SAVE_ACK_TIMER);SAVE_ACK_TIMER=setTimeout(()=>{SAVE_ACK_TIMER=null;SAVE_PENDING=false;document.getElementById('saveState').textContent='Save outcome uncertain. Confirm & Save retries the ORIGINAL measurement; do not create a replacement.';updateStable();},20000);window.opener.postMessage(JSON.parse(JSON.stringify(payload)),RV_HOST);}catch(e){SAVE_PENDING=false;document.getElementById('saveState').textContent=e.message;updateStable();}}
+rvRestoreOperation();
+
+
+function setStatus(t,cls=''){const e=document.getElementById('meterStatus');e.textContent=t;e.className='status '+cls}
+function log(t){const e=document.getElementById('log');e.textContent+='\n'+new Date().toLocaleTimeString()+' '+t;e.scrollTop=e.scrollHeight}
+function newMessageId(){if(globalThis.crypto?.randomUUID)return crypto.randomUUID();if(!globalThis.crypto?.getRandomValues)throw Error('Secure operation ID generation unavailable. Nothing was sent.');const b=crypto.getRandomValues(new Uint8Array(16));b[6]=(b[6]&15)|64;b[8]=(b[8]&63)|128;const h=Array.from(b,x=>x.toString(16).padStart(2,'0')).join('');return h.slice(0,8)+'-'+h.slice(8,12)+'-'+h.slice(12,16)+'-'+h.slice(16,20)+'-'+h.slice(20);}
+function hexOf(u8){return [...u8].map(b=>b.toString(16).padStart(2,'0')).join(' ')}
+function u16(a,i){return (a[i]<<8)+a[i+1]}
+function decryptPacket(input){
+  const a=[...input];
+  if(a.length!==24)throw new Error('Expected 24-byte FF02 packet, got '+a.length);
+  for(let i=a.length-1;i>0;i--){
+    let tmp=a[i],hibit1=(tmp&0x55)<<1,lobit1=(tmp&0xAA)>>1;
+    tmp=a[i-1];let hibit=(tmp&0x55)<<1,lobit=(tmp&0xAA)>>1;
+    a[i]=(0xff-(hibit1|lobit))&0xff;
+    a[i-1]=(0xff-(hibit|lobit1))&0xff;
+  }
+  return a;
+}
+function decodePacket(u8){
+  const d=decryptPacket(u8);
+  const ph=u16(d,3)/100, ecRaw=u16(d,5), tds=u16(d,7), temp=u16(d,13)/10;
+  // Verified low range: EC raw = µS/cm. Verified clipped high-range sample:
+  // raw EC 1999 + TDS 9990 = app 19.99 mS/cm, therefore canonical EC = 19,990 µS/cm.
+  // Keep this conversion deliberately conservative until intermediate mS/cm values are tested.
+  const verifiedHigh=(ecRaw===1999 && tds>=9990);
+  const ec_uScm=verifiedHigh?19990:ecRaw;
+  return {pH:ph,EC_uScm:ec_uScm,TDS_ppm:tds,Temperature_C:temp,ecRaw,highRange:verifiedHigh,clipped:verifiedHigh&&tds>=9990,decoded:d};
+}
+function validReading(r){return r&&r.pH>=0&&r.pH<=14&&r.EC_uScm>=0&&r.TDS_ppm>=0&&r.Temperature_C>=0&&r.Temperature_C<=60}
+function readingFingerprint(r){return r?[r.pH,r.EC_uScm,r.TDS_ppm,r.Temperature_C].join('|'):''}
+function displayEC(v){return v>=10000?{value:(v/1000).toFixed(2),unit:'mS/cm'}:{value:String(Math.round(v)),unit:'µS/cm'}}
+function renderReading(r){
+  const ec=displayEC(r.EC_uScm);
+  document.getElementById('mPH').textContent=r.pH.toFixed(2);
+  document.getElementById('mEC').textContent=ec.value;
+  document.getElementById('mECUnit').textContent=ec.unit;
+  document.getElementById('mTDS').textContent=Math.round(r.TDS_ppm);
+  document.getElementById('mTemp').textContent=r.Temperature_C.toFixed(1);
+}
+function spread(vals){return Math.max(...vals)-Math.min(...vals)}
+function isStable(){
+  if(HISTORY.length<6)return false;
+  const h=HISTORY.slice(-8);
+  const p=spread(h.map(x=>x.pH)), t=spread(h.map(x=>x.Temperature_C));
+  const ec=spread(h.map(x=>x.EC_uScm)), tds=spread(h.map(x=>x.TDS_ppm));
+  const ecBase=Math.max(1,h[h.length-1].EC_uScm),tdsBase=Math.max(1,h[h.length-1].TDS_ppm);
+  return p<=0.04 && t<=0.3 && ec<=Math.max(5,ecBase*.02) && tds<=Math.max(3,tdsBase*.02);
+}
+function stabilizationTimedOut(){return !!(STABILIZE_STARTED_AT && Date.now()-STABILIZE_STARTED_AT>=STABILIZE_MAX_MS)}
+function stopStabilizeTimer(){if(STABILIZE_TIMER){clearInterval(STABILIZE_TIMER);STABILIZE_TIMER=null}}
+function resetStabilizeTimer(){stopStabilizeTimer();STABILIZE_STARTED_AT=0}
+function startStabilizeTimer(){
+  if(STABILIZE_STARTED_AT||!ARMED||!TANK)return;
+  STABILIZE_STARTED_AT=Date.now();
+  STABILIZE_TIMER=setInterval(updateStable,250);
+}
+function updateStable(){
+  const st=isStable(),timedOut=stabilizationTimedOut(),pill=document.getElementById('stablePill'),btn=document.getElementById('confirmBtn');
+  if(RV_STORAGE_ERROR){pill.textContent='Recovery blocked — see save status';pill.className='pill warn';btn.disabled=true;return}
+  if(RV_OPERATION&&RV_OPERATION.state!=='COMPLETE'){pill.textContent=SAVE_PENDING?'Saving ORIGINAL measurement…':RV_OPERATION.state==='CONFLICT'?'Conflicting evidence — review required':'Uncertain save — retry ORIGINAL';pill.className='pill warn';btn.disabled=SAVE_PENDING||RV_OPERATION.state==='CONFLICT';return}
+  if(SAVE_PENDING){pill.textContent='Saving in RivuLog…';pill.className='pill warn';btn.disabled=true;return}
+  if(!TANK){pill.textContent='Choose tank in RivuLog';pill.className='pill';btn.disabled=true;return}
+  if(!ARMED){pill.textContent='Saved in RivuLog ✓ — choose next tank';pill.className='pill ok';btn.disabled=true;return}
+  if(!LAST){pill.textContent='Waiting for reading';pill.className='pill';btn.disabled=true;return}
+  if(!DEVICE?.gatt?.connected||!TARGET_CHAR||!Number.isFinite(Date.parse(LAST.measuredAt||''))||Date.now()-Date.parse(LAST.measuredAt)>BLE_FRESH_MAX_MS){pill.textContent='Waiting for fresh BLE reading';pill.className='pill warn';btn.disabled=true;return}
+  if(st){
+    pill.textContent=LAST.clipped?'Stable / meter limit':'Stable';
+    pill.className=LAST.clipped?'pill warn':'pill ok';
+    btn.disabled=false;
+    return;
+  }
+  if(timedOut){
+    stopStabilizeTimer();
+    pill.textContent='15s max — confirm';
+    pill.className='pill warn';
+    btn.disabled=false;
+    return;
+  }
+  const elapsed=STABILIZE_STARTED_AT?Date.now()-STABILIZE_STARTED_AT:0;
+  const remaining=Math.max(1,Math.ceil((STABILIZE_MAX_MS-elapsed)/1000));
+  pill.textContent=`Stabilizing… ${remaining}s`;
+  pill.className='pill';
+  btn.disabled=true;
+}
+function handlePacket(dv,source='RX'){
+  try{
+    const u8=new Uint8Array(dv.buffer,dv.byteOffset,dv.byteLength);
+    if(u8.length!==24)return;
+    const r=decodePacket(u8);
+    if(!validReading(r))return;
+    const now=Date.now();
+    const fp=readingFingerprint(r);
+    if(ARMED&&!LAST&&PREVIOUS_TANK_FINGERPRINT&&fp===PREVIOUS_TANK_FINGERPRINT&&now<SAME_READING_GRACE_UNTIL){
+      document.getElementById('stablePill').textContent='Waiting for new tank reading…';
+      document.getElementById('stablePill').className='pill';
+      return;
+    }
+    if(!LAST)PREVIOUS_TANK_FINGERPRINT='';
+    // The meter can produce duplicate read+notify events. Keep one decoded sample per 350 ms.
+    if(now-LAST_PACKET_AT<350 && LAST && r.pH===LAST.pH && r.EC_uScm===LAST.EC_uScm && r.TDS_ppm===LAST.TDS_ppm && r.Temperature_C===LAST.Temperature_C)return;
+    LAST_PACKET_AT=now;
+    r.rawHex=hexOf(u8);r.measuredAt=new Date().toISOString();LAST=r;HISTORY.push(r);if(HISTORY.length>20)HISTORY.shift();
+    startStabilizeTimer();
+    renderReading(r);updateStable();
+    log(`${source} pH=${r.pH.toFixed(2)} EC=${displayEC(r.EC_uScm).value} ${displayEC(r.EC_uScm).unit} TDS=${r.TDS_ppm} ppm T=${r.Temperature_C.toFixed(1)} C`);
+    if(r.clipped)document.getElementById('saveState').textContent='EC/TDS are at the verified high-range limit; the true value may be higher.';
+  }catch(e){log('DECODE ERROR: '+e.message)}
+}
+function onValue(e){handlePacket(e.target.value,'NOTIFY')}
+function stopReadPolling(){if(READ_POLL_TIMER){clearInterval(READ_POLL_TIMER);READ_POLL_TIMER=null}READ_IN_FLIGHT=false}
+async function pollReadOnce(){
+  if(READ_IN_FLIGHT||!ARMED||!TANK||!TARGET_CHAR||!DEVICE?.gatt?.connected||!TARGET_CHAR.properties.read)return;
+  READ_IN_FLIGHT=true;
+  try{handlePacket(await TARGET_CHAR.readValue(),'POLL')}catch(e){log('Poll read failed: '+e.message)}finally{READ_IN_FLIGHT=false}
+}
+function startReadPolling(){
+  stopReadPolling();
+  if(!ARMED||!TANK||!TARGET_CHAR||!TARGET_CHAR.properties.read||!DEVICE?.gatt?.connected)return;
+  setTimeout(()=>pollReadOnce(),500);
+  READ_POLL_TIMER=setInterval(()=>pollReadOnce(),1000);
+}
+// Clear values on disconnect. Never allow an earlier tank's reading to be saved after a reconnect.
+function clearMeterReadings(){
+  LAST=null;HISTORY=[];LAST_PACKET_AT=0;PREVIOUS_TANK_FINGERPRINT='';SAME_READING_GRACE_UNTIL=0;
+  resetStabilizeTimer();
+  for(const id of ['mPH','mEC','mTDS','mTemp'])document.getElementById(id).textContent='—';
+  document.getElementById('mECUnit').textContent='µS/cm';
+  updateStable();
+}
+function cancelBleRetry(){if(BLE_RETRY_TIMER!==null){clearTimeout(BLE_RETRY_TIMER);BLE_RETRY_TIMER=null}}
+function bindMeterDevice(dev){
+  if(BLE_BOUND_DEVICE===dev)return;
+  if(BLE_BOUND_DEVICE)try{BLE_BOUND_DEVICE.removeEventListener('gattserverdisconnected',onMeterDisconnected)}catch(_){}
+  BLE_BOUND_DEVICE=dev;
+  if(dev)dev.addEventListener('gattserverdisconnected',onMeterDisconnected);
+}
+function scheduleBleRetry(){
+  if(BLE_MANUAL_STOP||BLE_RETRY_TIMER!==null||!DEVICE||BLE_RETRIES>=BLE_RETRY_DELAYS.length){
+    if(!BLE_MANUAL_STOP&&DEVICE&&BLE_RETRIES>=BLE_RETRY_DELAYS.length){
+      setStatus('Unable to reconnect. Check that the meter is ON, then click Connect / Reconnect meter.','warn');
+      log('Automatic reconnection paused after three attempts.');
+    }
+    return;
+  }
+  const delay=BLE_RETRY_DELAYS[BLE_RETRIES++];
+  setStatus(`Meter disconnected. Reconnecting ${BLE_RETRIES}/${BLE_RETRY_DELAYS.length} in ${Math.round(delay/1000)}s…`,'warn');
+  log(`Reconnection attempt ${BLE_RETRIES} scheduled in ${delay} ms`);
+  BLE_RETRY_TIMER=setTimeout(()=>{
+    BLE_RETRY_TIMER=null;
+    if(!BLE_MANUAL_STOP&&(!DEVICE?.gatt?.connected||!TARGET_CHAR))void connectMeter(false,true);
+  },delay);
+}
+function onMeterDisconnected(event){
+  // Ignore late disconnect events from a different meter the user replaced.
+  if(event?.target&&event.target!==DEVICE)return;
+  stopReadPolling();SERVER=null;TARGET_CHAR=null;
+  clearMeterReadings();
+  document.getElementById('confirmBtn').disabled=true;
+  postMeterStatus('disconnected');
+  if(BLE_MANUAL_STOP){setStatus('Meter disconnected by user.');return}
+  log('Unexpected Bluetooth disconnection; invalidated unsaved readings.');
+  scheduleBleRetry();
+}
+async function connectMeter(forceChooser=false,automaticRetry=false){
+  if(BLE_CONNECTING)return;
+  if(!window.isSecureContext){setStatus('HTTPS secure context is required.','bad');return}
+  if(!navigator.bluetooth){setStatus('Web Bluetooth is unavailable. Use desktop Chrome/Edge.','bad');return}
+  if(DEVICE?.gatt?.connected&&TARGET_CHAR&&!forceChooser){setStatus('Meter is already connected.','ok');return}
+  BLE_MANUAL_STOP=false;
+  cancelBleRetry();
+  if(!automaticRetry)BLE_RETRIES=0;
+  BLE_CONNECTING=true;
+  const connectButton=document.getElementById('connectBtn');
+  const chooseButton=document.getElementById('chooseMeterBtn');
+  connectButton.disabled=true;chooseButton.disabled=true;
+  try{
+    if(forceChooser||!DEVICE){
+      // requestDevice must be reached from a user click; never invoke it during automatic retry.
+      if(automaticRetry)throw Error('No previously selected meter available for automatic reconnection.');
+      setStatus('Choose BLE-9908 in the Bluetooth dialog…');
+      const selected=await navigator.bluetooth.requestDevice({acceptAllDevices:true,optionalServices:[SERVICE,'0000180f-0000-1000-8000-00805f9b34fb','0000180a-0000-1000-8000-00805f9b34fb']});
+      if(DEVICE&&DEVICE!==selected&&DEVICE.gatt?.connected){
+        try{DEVICE.gatt.disconnect()}catch(_){}
+      }
+      DEVICE=selected;
+      bindMeterDevice(DEVICE);
+      try{localStorage.setItem(BLE_DEVICE_KEY,DEVICE.id||'')}catch(_){}
+      log(`Selected meter: ${DEVICE.name||'(unnamed)'}; permission retained by browser when supported.`);
+    }
+    setStatus(automaticRetry?'Reconnecting to BLE-9908…':'Connecting to BLE-9908…');
+    // Remove listeners from the previous characteristic before replacing it.
+    if(TARGET_CHAR)try{TARGET_CHAR.removeEventListener('characteristicvaluechanged',onValue)}catch(_){}
+    TARGET_CHAR=null;SERVER=null;
+    clearMeterReadings();
+    bindMeterDevice(DEVICE);
+    SERVER=await DEVICE.gatt.connect();
+    const svc=await SERVER.getPrimaryService(SERVICE);
+    TARGET_CHAR=await svc.getCharacteristic(CHAR);
+    log(`FF01/FF02 connected: read=${!!TARGET_CHAR.properties.read} notify=${!!TARGET_CHAR.properties.notify}`);
+    if(TARGET_CHAR.properties.notify||TARGET_CHAR.properties.indicate){
+      await TARGET_CHAR.startNotifications();
+      TARGET_CHAR.addEventListener('characteristicvaluechanged',onValue);
+    }
+    BLE_RETRIES=0;
+    setStatus('Connected to '+(DEVICE.name||'BLE meter'),'ok');
+    postMeterStatus('connected');
+    document.getElementById('saveState').textContent='Connected. Wait for a new stable reading before saving.';
+    if(TARGET_CHAR.properties.read){try{handlePacket(await TARGET_CHAR.readValue(),'READ')}catch(e){log('Initial read failed: '+e.message)}}
+    startReadPolling();
+  }catch(e){
+    const message=e instanceof Error?e.message:String(e);
+    log('Bluetooth connection error: '+message);
+    if(e?.name==='NotFoundError'&&!automaticRetry){
+      // User dismissed the browser chooser. Do not automatically open it again.
+      setStatus('Device selection cancelled. Click Connect or Choose meter to try again.','warn');
+    }else{
+      setStatus('Connection failed: '+message,'warn');
+      if(DEVICE&&!BLE_MANUAL_STOP)scheduleBleRetry();
+    }
+  }finally{
+    BLE_CONNECTING=false;connectButton.disabled=false;chooseButton.disabled=false;
+  }
+}
+function disconnectMeter(write=true){
+  BLE_MANUAL_STOP=true;cancelBleRetry();BLE_RETRIES=0;
+  try{if(TARGET_CHAR)TARGET_CHAR.removeEventListener('characteristicvaluechanged',onValue)}catch(_){}
+  stopReadPolling();TARGET_CHAR=null;SERVER=null;
+  try{if(DEVICE?.gatt?.connected)DEVICE.gatt.disconnect()}catch(_){}
+  if(SAVE_ACK_TIMER){clearTimeout(SAVE_ACK_TIMER);SAVE_ACK_TIMER=null}
+  SAVE_PENDING=false; // Keep the durable operation through disconnect and unload.
+  clearMeterReadings();
+  if(write)log('Meter manually disconnected.');
+  setStatus('Not connected.');document.getElementById('confirmBtn').disabled=true;postMeterStatus('disconnected');
+}
+// Some Chromium versions can return previously granted Bluetooth devices without a chooser.
+// This is optional; unsupported browsers continue using the normal chooser.
+async function restoreMeterPermission(){
+  if(!navigator.bluetooth?.getDevices)return;
+  let stored='';try{stored=localStorage.getItem(BLE_DEVICE_KEY)||''}catch(_){}
+  if(!stored)return;
+  try{
+    const granted=await navigator.bluetooth.getDevices();
+    const found=granted.find(d=>d.id===stored);
+    if(found&&!DEVICE&&!BLE_CONNECTING){
+      DEVICE=found;bindMeterDevice(DEVICE);
+      log('Previously approved meter restored. Connect / Reconnect can skip the Bluetooth chooser.');
+      setStatus('Previous meter recognized. Click Start testing to connect.');
+    }
+  }catch(e){log('Stored Bluetooth permissions unavailable: '+(e?.message||e))}
+}
+void restoreMeterPermission();
+function postMeterStatus(status){try{if(window.opener&&!window.opener.closed)window.opener.postMessage({type:'RIVULOG_METER_STATUS',status},'*')}catch(e){}}
+function resetForTank(tankId){
+  if(RV_STORAGE_ERROR||(RV_OPERATION&&RV_OPERATION.state!=='COMPLETE')||SAVE_PENDING){
+    try{if(window.opener&&!window.opener.closed)window.opener.postMessage({type:'RIVULOG_TANK_REJECTED',tankId:String(tankId||''),reason:'A measurement is still being saved.'},'*')}catch(e){}
+    return;
+  }
+  const previous=LAST;
+  stopReadPolling();
+  TANK=String(tankId||'');ARMED=!!TANK;HISTORY=[];LAST=null;LAST_PACKET_AT=0;resetStabilizeTimer();
+  PREVIOUS_TANK_FINGERPRINT=readingFingerprint(previous);
+  SAME_READING_GRACE_UNTIL=Date.now()+2500;
+  document.getElementById('tankLabel').textContent=TANK||'Choose a tank in RivuLog';
+  document.getElementById('mPH').textContent='—';document.getElementById('mEC').textContent='—';document.getElementById('mECUnit').textContent='µS/cm';document.getElementById('mTDS').textContent='—';document.getElementById('mTemp').textContent='—';
+  document.getElementById('saveState').textContent=TANK?'Tank selected. Move the probe to this tank; RivuLog will request fresh readings automatically.':'Choose a tank in RivuLog.';
+  updateStable();log(TANK?'Tank changed to '+TANK:'Tank cleared');
+  try{if(window.opener&&!window.opener.closed)window.opener.postMessage({type:'RIVULOG_TANK_ARMED',tankId:TANK},'*')}catch(e){}
+  startReadPolling();
+}
+function confirmMeasurement(){
+  if(SAVE_PENDING)return;
+  if(RV_STORAGE_ERROR){document.getElementById('saveState').textContent=RV_STORAGE_ERROR;return;}
+  if(RV_OPERATION&&RV_OPERATION.state!=='COMPLETE'){rvSendOriginal();return;}
+  if(!ARMED||!TANK||!LAST)return;
+  if(!DEVICE?.gatt?.connected||!TARGET_CHAR||Date.now()-Date.parse(LAST.measuredAt||'')>BLE_FRESH_MAX_MS){document.getElementById('saveState').textContent='Cannot save: BLE data is disconnected or stale. Wait for a fresh reading.';updateStable();return;}
+  const stable=isStable(),timedOut=stabilizationTimedOut();if(!stable&&!timedOut)return;
+  try{const messageId=newMessageId(),payload={type:'RIVULOG_BLE_MEASUREMENT',messageId,OperationID:messageId,tankId:TANK,measuredAt:LAST.measuredAt,pH:LAST.pH,EC_uScm:LAST.EC_uScm,TDS_ppm:LAST.TDS_ppm,Temperature_C:LAST.Temperature_C,stable,stabilizationTimedOut:timedOut,clipped:!!LAST.clipped,rawHex:LAST.rawHex||''};rvStoreOperation({version:1,state:'PENDING',instance:RV_INSTANCE,hostOrigin:RV_HOST,payload});rvSendOriginal();}catch(e){document.getElementById('saveState').textContent=e.message;}
+}
+function replyCapture(requestId,ok,reason='',messageId=''){
+  try{if(window.opener&&!window.opener.closed)window.opener.postMessage({type:'RIVULOG_CAPTURE_RESULT',requestId:String(requestId||''),ok:!!ok,reason:String(reason||''),messageId:String(messageId||'')},'*')}catch(e){}
+}
+function currentVoiceReading(){
+ const age=Date.now()-Date.parse(LAST?.measuredAt||'');
+ if(!DEVICE?.gatt?.connected||!TARGET_CHAR||!ARMED||!TANK||!LAST||!validReading(LAST)||!['pH','EC_uScm','TDS_ppm','Temperature_C'].every(k=>typeof LAST[k]==='number'&&Number.isFinite(LAST[k]))||!Number.isFinite(age)||age<0||age>4000||!isStable())return null;
+ return {...LAST};
+}
+function handleVoiceCapture(msg){
+  const requestId=String(msg.requestId||'');
+  const expectedTank=String(msg.tankId||'');
+  if(!requestId||VOICE_CAPTURE_REQUESTS.has(requestId))return;
+  VOICE_CAPTURE_REQUESTS.add(requestId);
+  if(VOICE_CAPTURE_REQUESTS.size>50)VOICE_CAPTURE_REQUESTS.delete(VOICE_CAPTURE_REQUESTS.values().next().value);
+  const refuse=reason=>{log('VOICE CAPTURE BLOCKED: '+reason);document.getElementById('saveState').textContent=reason;replyCapture(requestId,false,reason)};
+  if(SAVE_PENDING)return refuse('A measurement is already being saved.');
+  if(RV_STORAGE_ERROR||(RV_OPERATION&&RV_OPERATION.state!=='COMPLETE'))return refuse('Previous save unresolved. Retry only the original operation manually.');
+  if(!DEVICE?.gatt?.connected||!TARGET_CHAR)return refuse('The Bluetooth meter is disconnected.');
+  if(!ARMED||!TANK||expectedTank!==String(TANK))return refuse('The meter is not armed for the selected tank.');
+  if(!LAST||!validReading(LAST)||!['pH','EC_uScm','TDS_ppm','Temperature_C'].every(k=>typeof LAST[k]==='number'&&Number.isFinite(LAST[k])))return refuse('No valid BLE measurement is available yet.');
+  const ageMs=Date.now()-Date.parse(LAST.measuredAt||'');
+  if(!Number.isFinite(ageMs)||ageMs<0||ageMs>4000)return refuse('The last measurement is stale. Wait for a fresh reading.');
+  if(!isStable())return refuse('The reading is still stabilizing. Voice saving requires a stable reading.');
+  log('VOICE CAPTURE: Confirm & Save requested for '+TANK);
+  confirmMeasurement();
+  if(!SAVE_PENDING)return refuse('The meter could not start saving this reading.');
+  document.getElementById('saveState').textContent='Voice save requested. Waiting for RivuLog database confirmation…';
+  replyCapture(requestId,true,'Saving in RivuLog',PENDING_MESSAGE_ID);
+  // This acknowledges capture initiation, not successful database saving.
+}
+window.addEventListener('message',e=>{
+  if(e.source!==window.opener||e.origin!==RV_HOST||RV_STORAGE_ERROR)return;
+  const msg=e.data||{};
+  if(msg.type==='RIVULOG_CAPTURE_REQUEST'){handleVoiceCapture(msg);return}
+  if(msg.type==='RIVULOG_SET_TANK'){resetForTank(msg.tankId);return}
+  if(msg.type==='RIVULOG_MEASUREMENT_ACK'){
+    if(!RV_OPERATION||RV_OPERATION.state==='COMPLETE'||String(msg.messageId||'')!==RV_OPERATION.payload.messageId)return;
+    if(SAVE_ACK_TIMER){clearTimeout(SAVE_ACK_TIMER);SAVE_ACK_TIMER=null}
+    if(msg.ok){
+      const savedTank=RV_OPERATION.payload.tankId;
+      try{rvStoreOperation({...RV_OPERATION,state:'COMPLETE'})}catch(e){SAVE_PENDING=false;document.getElementById('saveState').textContent='Save confirmed but recovery storage failed. Preserve original operation and retry for confirmation.';updateStable();return;}
+      SAVE_PENDING=false;PENDING_MESSAGE_ID='';PENDING_TANK='';ARMED=false;stopReadPolling();resetStabilizeTimer();updateStable();
+      document.getElementById('saveState').textContent=`Saved in RivuLog ✓ — ${savedTank}. Go back to RivuLog and tap the next tank.`;
+      log('RivuLog confirmed save for '+savedTank);
+    }else{
+      const err=msg.error||'Unknown save error';
+      SAVE_PENDING=false;
+      if(String(err).includes('H4_OPERATION_CONFLICT:')){try{rvStoreOperation({...RV_OPERATION,state:'CONFLICT'})}catch(e){RV_STORAGE_ERROR=e.message;}}
+      document.getElementById('saveState').textContent='Save unresolved in RivuLog: '+err+' — retry the ORIGINAL operation only.';
+      log('SAVE FAILED: '+err);updateStable();startReadPolling();
+    }
+  }
+});
+setTimeout(()=>{try{if(window.opener&&!window.opener.closed)window.opener.postMessage({type:'RIVULOG_METER_READY'},'*')}catch(e){}},0);
+async function copyLog(){try{await navigator.clipboard.writeText(document.getElementById('log').textContent)}catch(e){}}
+function clearLog(){document.getElementById('log').textContent='RivuLog BLE diagnostic log'}
+window.addEventListener('beforeunload',()=>disconnectMeter(false));
+
+</script>
+<script>
+// Both original bridges run in this one window. Each keeps its existing
+// window.opener messaging, BLE validation, and speech-language behavior.
+function startTestingSession(){
+ // Bluetooth's chooser must be initiated directly by the user's click.
+ // Calling the async function without await initiates requestDevice synchronously.
+ try{if(!(DEVICE&&DEVICE.gatt&&DEVICE.gatt.connected))void connectMeter();}
+ catch(err){document.getElementById('meterStatus').textContent=String(err&&err.message||err)}
+ // Speech recognition may also require user activation; keep its manual button.
+ try{if(!document.getElementById('start').disabled)window.rivuLogVoiceStart?.()}
+ catch(err){document.getElementById('status').textContent=String(err&&err.message||err)}
+}
+</script>
+<script>
+// PREVIEW ONLY: a synthetic meter, never part of the production candidate.
+startReadPolling=()=>{};
+const previewConnect=document.getElementById('connectBtn');if(previewConnect)previewConnect.disabled=true;
+function previewSample(){
+ if(!ARMED||SAVE_PENDING||RV_STORAGE_ERROR)return;
+ DEVICE={gatt:{connected:true,disconnect(){}}};TARGET_CHAR={};
+ LAST={pH:6.7,EC_uScm:100,TDS_ppm:50,Temperature_C:23,measuredAt:new Date().toISOString(),rawHex:'SYNTHETIC',clipped:false};
+ HISTORY=Array.from({length:8},()=>({...LAST}));renderReading(LAST);updateStable();
+ setStatus('SYNTHETIC preview meter — no hardware connected.');
+}
+setInterval(previewSample,500);previewSample();
+document.title='RivuLog — isolated voice preview';
+</script></body></html>
