@@ -1,0 +1,36 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'; object-src 'none'"><title>RivuLog · Voice recovery preview</title><style>
+body{font:17px/1.55 system-ui,sans-serif;background:#102b32;color:#e8f5f3;max-width:920px;margin:36px auto;padding:0 24px}h1{font-size:34px;line-height:1.15}.notice{background:#fff2b3;color:#242008;padding:18px;border-radius:12px}.card{background:#183b42;padding:22px;border-radius:14px;margin:18px 0}button{background:#63e2cb;color:#102b32;border:0;border-radius:9px;padding:14px 20px;font:700 17px system-ui;cursor:pointer}table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:10px;border-bottom:1px solid #41656c}small{color:#bdd4d2}li{margin:8px 0}code{color:#a6f1e3}#status{margin:14px 0}.scroll{overflow:auto}
+</style></head><body><h1>Voice recovery preview</h1><p class="notice"><strong>Isolated test · No production connection.</strong><br>Three sample tanks and synthetic water readings. Saves appear only in this page’s memory. Reloading this launcher clears its list.</p>
+<section class="card"><button id="open">Open test console</button><p id="status">Ready. Keep this launcher open while testing.</p><p>In the console, click <strong>Start listening</strong> once and allow the microphone if your browser asks. The sample meter supplies stable readings automatically.</p><p><strong>Selected sample tank:</strong> <span id="tank">T01</span></p><small id="browser"></small></section>
+<section class="card"><h2>Try the pauses</h2><ol><li>Say <code>Aquário dois</code>, then <code>Próximo aquário</code>.</li><li>Pause for 10 seconds, 30 seconds, 1 minute, 5 minutes, and 10 minutes. After each pause, say another tank command without clicking the microphone.</li><li>Say <code>Guardar leitura</code>. Confirm one synthetic save appears below. Repeat while a save is pending to check that it stays a single operation.</li><li>Use <strong>Stop</strong>; confirm listening stays off. Start again, then close and reopen the console. Reopening must require another Start click.</li></ol><p>Use the language selector for English commands such as <code>Next tank</code> and <code>Save reading</code>. Record your browser version and any errors you see.</p><small>This preview cannot validate Google database saving or your physical BLE meter. Those safeguards are covered separately by automated tests.</small></section>
+<section class="card"><h2>Synthetic saves <span id="count">0</span></h2><div class="scroll"><table><thead><tr><th>Tank</th><th>pH</th><th>EC</th><th>TDS</th><th>°C</th><th>Time</th></tr></thead><tbody id="saves"></tbody></table></div></section>
+<section class="card"><h2>Recent commands</h2><ul id="log"></ul></section>
+<script>
+'use strict';
+const tanks=['T01','T02','T03'],operations=new Map(),seenCommands=new Set();let child=null,token='',selected='T01',pending=null;
+const $=id=>document.getElementById(id),status=s=>$('status').textContent=s;
+$('browser').textContent=navigator.userAgent;
+function send(type,extra={}){if(child&&!child.closed)child.postMessage({type,token,...extra},location.origin)}
+function ack(id,result='',extra={}){send('RV_VOICE_ACK',{commandId:id,result,selectedTankId:selected,ok:true,...extra})}
+function log(text){const li=document.createElement('li');li.textContent=new Date().toLocaleTimeString()+' · '+text;$('log').prepend(li);while($('log').children.length>12)$('log').lastChild.remove()}
+$('open').onclick=()=>{if(child&&!child.closed){child.focus();return}token=crypto.randomUUID();pending=null;seenCommands.clear();const u=new URL('meter.html',location.href);u.search=new URLSearchParams({environment:'VOICE_PREVIEW',instance:'voice-preview-20261216',hostOrigin:location.origin,tank:selected,source:'isolated-preview'});child=window.open(u,'rivulog_voice_preview_20261216','popup=yes,width=1440,height=1000');status(child?'Console opened. Start listening there.':'Allow pop-ups for this preview and try again.')};
+window.addEventListener('message',e=>{
+ if(e.source!==child||e.origin!==location.origin)return;const m=e.data||{};
+ if(m.type==='RV_VOICE_HELLO'){send('RV_VOICE_INIT',{pageOrigin:location.origin,selectedTankId:selected,environment:'VOICE_PREVIEW',instanceId:'voice-preview-20261216'});status('Preview connected · synthetic data only.');return}
+ if(m.type==='RV_VOICE_CMD'){
+  if(m.token!==token||seenCommands.has(m.commandId))return;seenCommands.add(m.commandId);log((m.heard||m.command)+' → '+m.command);
+  if(m.command==='save'){if(pending){ack(m.commandId,'Previous synthetic save is pending.',{pending:true});return}pending={commandId:m.commandId,requestId:crypto.randomUUID()};send('RIVULOG_CAPTURE_REQUEST',{requestId:pending.requestId,tankId:selected});return}
+  if(['tank','next','previous'].includes(m.command)){if(pending){ack(m.commandId,'Finish the pending save first.');return}const i=m.command==='tank'?Number(m.tank)-1:tanks.indexOf(selected)+(m.command==='next'?1:-1);if(i<0||i>=tanks.length){ack(m.commandId,'Sample tank unavailable.');return}selected=tanks[i];$('tank').textContent=selected;send('RIVULOG_SET_TANK',{tankId:selected});ack(m.commandId,'Tank '+(i+1)+' selected.');return}
+  ack(m.commandId,'Preview command received. No production action was performed.');return;
+ }
+ if(m.type==='RIVULOG_BLE_MEASUREMENT'){
+  if(!tanks.includes(m.tankId)||m.OperationID!==m.messageId||typeof m.messageId!=='string'||!['pH','EC_uScm','TDS_ppm','Temperature_C'].every(k=>Number.isFinite(m[k])))return;
+  const old=operations.get(m.messageId);if(old&&JSON.stringify(old)!==JSON.stringify(m)){send('RIVULOG_MEASUREMENT_ACK',{messageId:m.messageId,ok:false,error:'H4_OPERATION_CONFLICT: synthetic payload changed'});return}
+  if(!old){operations.set(m.messageId,structuredClone(m));const tr=document.createElement('tr');for(const value of [m.tankId,m.pH,m.EC_uScm,m.TDS_ppm,m.Temperature_C,new Date(m.measuredAt).toLocaleTimeString()]){const td=document.createElement('td');td.textContent=String(value);tr.append(td)}$('saves').append(tr);$('count').textContent=operations.size}
+  send('RIVULOG_MEASUREMENT_ACK',{messageId:m.messageId,ok:true});if(pending){ack(pending.commandId,'Synthetic reading saved once.');pending=null}status('Synthetic saves: '+operations.size+'. No production records accessed.');return;
+ }
+ if(m.type==='RIVULOG_CAPTURE_RESULT'&&pending&&m.requestId===pending.requestId&&!m.ok){ack(pending.commandId,m.reason||'Synthetic capture refused.');pending=null}
+ if(m.type==='RV_VOICE_STATUS'&&m.token===token)status(m.status);
+ if(m.type==='RV_VOICE_INTERRUPTED'&&m.token===token)status('Microphone stopped: '+m.reason+'. Start again manually when ready.');
+});
+</script></body></html>
